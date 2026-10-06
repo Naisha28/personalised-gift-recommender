@@ -1,0 +1,14 @@
+[
+ {"id":"mom_diwali","req":{"age":58,"gender":"female","relation":"parent","occasion":"diwali","budget_min":1000,"budget_max":5000,"interests":["cooking","devotional music","gardening"],"dislikes":"jewellery"}},
+ {"id":"boss_farewell","req":{"age":45,"gender":"male","relation":"boss","occasion":"farewell","budget_min":500,"budget_max":3000,"interests":["cricket","reading"]}},
+ {"id":"gf_anniv","req":{"age":26,"gender":"female","relation":"partner","occasion":"anniversary","budget_min":3000,"budget_max":10000,"interests":["photography","travel","coffee"],"dislikes":"perfume, flowers"}},
+ {"id":"kid_bday","req":{"age":7,"relation":"child","occasion":"birthday","budget_min":300,"budget_max":1500,"interests":["dinosaurs","drawing"],"dislikes":"video games"}},
+ {"id":"tiny_budget_friend","req":{"age":22,"relation":"friend","occasion":"birthday","budget_min":0,"budget_max":300,"interests":["anime"]}},
+ {"id":"sparse_colleague","req":{"age":30,"relation":"colleague","occasion":"thank_you","budget_min":200,"budget_max":1000}},
+ {"id":"brother_rakhi","req":{"age":19,"gender":"male","relation":"sibling","occasion":"raksha_bandhan","budget_min":500,"budget_max":2500,"interests":["gaming","gym","sneakers"],"dislikes":"chocolates"}},
+ {"id":"grandpa_bday","req":{"age":78,"gender":"male","relation":"relative","occasion":"birthday","budget_min":1000,"budget_max":4000,"interests":["newspapers","chess","walking"],"dislikes":"electronics, gadgets"}},
+ {"id":"teacher_thanks","req":{"age":40,"gender":"female","relation":"teacher","occasion":"thank_you","budget_min":200,"budget_max":800,"likes":"handwritten notes, plants"}},
+ {"id":"wedding_couple","req":{"age":29,"relation":"friend","occasion":"wedding","budget_min":2000,"budget_max":8000,"interests":["home decor","travel"],"dislikes":"cash, gift cards"}},
+ {"id":"luxury_dad","req":{"age":55,"gender":"male","relation":"parent","occasion":"birthday","budget_min":20000,"budget_max":50000,"interests":["golf","watches","whisky"]}},
+ {"id":"conflict_likes","req":{"age":33,"gender":"female","relation":"friend","occasion":"housewarming","budget_min":1000,"budget_max":4000,"likes":"plants, minimalism","dislikes":"plants, candles"}}
+]

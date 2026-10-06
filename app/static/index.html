@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift Recommender</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;background:#fafafa;color:#222}
+form{display:grid;gap:.75rem;grid-template-columns:1fr 1fr}
+label{display:flex;flex-direction:column;font-size:.85rem;gap:.25rem}
+.full{grid-column:1/-1}input,select,textarea,button{padding:.5rem;font:inherit;border:1px solid #ccc;border-radius:6px}
+button{background:#d6336c;color:#fff;border:0;cursor:pointer}button:disabled{opacity:.5}
+button.secondary{background:#f1f3f5;color:#222;border:1px solid #dfe3e8}
+.card{background:#fff;border:1px solid #eee;border-radius:8px;padding:1rem;margin:.75rem 0}
+.card h3{margin:0 0 .25rem}.meta{color:#666;font-size:.85rem}
+</style></head><body>
+<h1>🎁 Gift Recommender</h1>
+<form id="f">
+<label>Name (optional)<input name="name"></label>
+<label>Age *<input name="age" type="number" min="1" required></label>
+<label>Gender (optional)<select name="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Non-Binary</option></select></label>
+<label>Relation *<select name="relation"></select></label>
+<label>Occasion *<select name="occasion"></select></label>
+<label>Budget min (₹)<input name="budget_min" type="number" min="0" value="0"></label>
+<label>Budget max (₹) *<input name="budget_max" type="number" min="100" required></label>
+<label class="full">Interests / hobbies (comma separated)<input name="interests"></label>
+<label class="full">Likes<textarea name="likes" rows="2"></textarea></label>
+<label class="full">Dislikes / avoid<textarea name="dislikes" rows="2"></textarea></label>
+<button class="full" id="go">Get recommendations</button>
+<button type="button" class="full secondary" id="clear">Clear all</button>
+</form>
+<div id="out"></div>
+<script>
+const rel=["Parent","Sibling","Child","Partner","Friend","Colleague","Boss","Relative","Teacher","Other"];
+const occ=["Birthday","Anniversary","Wedding","Raksha Bandhan","Eid","Christmas","Housewarming","Farewell","Graduation","Thank You","Other"];
+const fill=(n,a)=>document.querySelector(`[name=${n}]`).innerHTML=[`<option value="">Select ${n === "relation" ? "relation" : "occasion"}</option>`].concat(a.map(x=>`<option value="${x}">${x.replace("_"," ")}</option>`)).join("");
+fill("relation",rel);fill("occasion",occ);
+let last=null,shown=[];
+function clearForm(){
+  f.reset();
+  document.querySelector('[name="relation"]').value = "";
+  document.querySelector('[name="occasion"]').value = "";
+  shown = [];
+  out.innerHTML = "";
+  go.disabled = false;
+}
+document.getElementById("clear").addEventListener("click", clearForm);
+async function run(excl){
+  const d=Object.fromEntries(new FormData(f));
+  const body={name:d.name||null,age:+d.age,gender:d.gender||null,relation:d.relation,occasion:d.occasion,
+    budget_min:+d.budget_min||0,budget_max:+d.budget_max,
+    interests:d.interests.split(",").map(s=>s.trim()).filter(Boolean),
+    likes:d.likes||null,dislikes:d.dislikes||null,exclude_gifts:excl?shown:[]};
+  go.disabled=true;out.textContent="Your gift is brewing...wait a few seconds";
+  try{
+    const r=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:JSON.stringify(j.detail));
+    shown=[...shown,...j.gifts.map(g=>g.name)];
+    out.innerHTML=j.gifts.map(g=>`<div class="card"><h3>${g.name}</h3>
+      <div class="meta">${g.category} · ≈ ₹${g.estimated_price_inr}</div>
+      <p>${g.why_it_fits}</p><p><b>Make it personal:</b> ${g.personalization_tip}</p>
+      <a target="_blank" href="https://www.amazon.in/s?k=${encodeURIComponent(g.search_query)}">Amazon.in</a> ·
+      <a target="_blank" href="https://www.flipkart.com/search?q=${encodeURIComponent(g.search_query)}">Flipkart</a></div>`).join("")
+      +`<button id="more" type="button">Show different ones</button>`;
+    document.getElementById("more").onclick=()=>run(true);
+  }catch(e){out.textContent="Error: "+e.message}
+  go.disabled=false;
+}
+f.onsubmit=e=>{e.preventDefault();shown=[];run(false)};
+</script></body></html>
