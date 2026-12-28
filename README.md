@@ -9,3 +9,6 @@
 
 ## Deploy (Render / Railway / Fly / HF Spaces)
 Push the repo, deploy the Dockerfile, and set `LLM_API_KEY`, `LLM_BASE_URL`, `GIFT_MODEL` as secrets.
+
+## Live Demo
+https://personalised-gift-recommender.onrender.com/
