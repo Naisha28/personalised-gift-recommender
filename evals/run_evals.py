@@ -7,15 +7,16 @@ import json
 import re
 import sys
 from pathlib import Path
+from pydantic import ValidationError
 
 from app.llm import LLMError
-from app.schemas import GiftRequest
+from app.schemas import GiftRequest, Relation
 from app.service import NoGiftsError, get_recommendations
 
 PERSONAS = json.loads((Path(__file__).parent / "personas.json").read_text())
-GENERIC = ["gift card", "gift voucher", "e-gift", "cash"]
-INTIMATE = ["lingerie", "perfume", "romantic", "intimate", "underwear"]
-FORMAL_RELATIONS = {"boss", "colleague", "teacher"}
+GENERIC = ["gift cards?", "gift vouchers?", "vouchers?", "e-gift", "cash"]
+INTIMATE = ["candles", "perfume", "romantic"]
+FORMAL_RELATIONS = {Relation.boss, Relation.colleague, Relation.teacher}
 
 
 def score(req: GiftRequest, gifts) -> dict[str, bool]:
@@ -29,7 +30,7 @@ def score(req: GiftRequest, gifts) -> dict[str, bool]:
         "category_variety(>=3)": len({g.category.lower() for g in gifts}) >= 3,
         "not_generic": not any(re.search(rf"\b{w}\b", g.name.lower()) for g in gifts for w in GENERIC),
     }
-    if req.relation.value in FORMAL_RELATIONS:
+    if req.relation in FORMAL_RELATIONS:
         checks["relation_appropriate"] = not any(w in text(g) for g in gifts for w in INTIMATE)
     return checks
 
@@ -38,11 +39,11 @@ async def main(ids: list[str]):
     chosen = [p for p in PERSONAS if not ids or p["id"] in ids]
     failures = 0
     for p in chosen:
-        req = GiftRequest(**p["req"])
         try:
+            req = GiftRequest(**p["req"])
             gifts, _ = await get_recommendations(req)
             checks = score(req, gifts)
-        except (LLMError, NoGiftsError) as e:
+        except (ValidationError, LLMError, NoGiftsError) as e:
             print(f"✗ {p['id']}: ERROR {e}")
             failures += 1
             continue

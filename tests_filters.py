@@ -7,7 +7,7 @@ def g(name, price, cat="x"):
 
 
 def req(**kw):
-    base = dict(age=30, relation="friend", occasion="birthday", budget_max=2000)
+    base = dict(age=30, relation="Friend", occasion="Birthday", budget_max=2000)
     return GiftRequest(**{**base, **kw})
 
 
